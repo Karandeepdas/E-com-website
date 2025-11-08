@@ -1,13 +1,44 @@
+import { useState } from "react";
+import { useCart } from "../Cartprovider"
+import { useNavigate } from "react-router-dom";
+import {toast} from 'react-hot-toast';
 export default function Paycard(){
+   const {cart,setCart}=useCart();
+   const subtotal=(cart||[]).reduce((acc,item)=>acc+item.price*item.quantity,0);
+   const allitem=(cart||[]).length;
+   const navigate=useNavigate();
+
+   const [email,setEmail]=useState("");
+   const [name,setName]=useState("");
+  
+   const clicksubmit=async(e)=>{
+        e.preventDefault();
+        const url="http://localhost:3000/api/checkout"
+        const response=await fetch(url,{
+            method:"POST",
+            headers: { "Content-Type": "application/json" },
+            body:JSON.stringify({email,name})
+        })
+
+        if(!response.ok){
+          const res=await response.json();
+          toast.error(res.message);
+        }
+        else{
+          toast.success('Order received succesfully!')
+          setCart([])
+           navigate("/")
+        }
+    }
     return (
    <div className="bg-gray-100 rounded-md p-4 h-max">
-    <form>
+    <form onSubmit={clicksubmit}>
         <div>
             <h3 className="text-base text-slate-900 font-semibold mb-4">Enter Details</h3>
             <div className="space-y-3">
             <div className="relative flex items-center">
-            <input type="text" placeholder="Full Name"
-            className="px-4 py-2.5 bg-white text-slate-900 rounded-md w-full text-sm border-b border-gray-200 pr-10 focus:border-gray-800 outline-none" />
+            <input type="text" placeholder="Full Name" onChange={(e)=>setName(e.target.value)}
+            className="px-4 py-2.5 bg-white text-slate-900 rounded-md w-full text-sm border-b border-gray-200 pr-10 focus:border-gray-800 outline-none" required/>
             <svg xmlns="http://www.w3.org/2000/svg" fill="#bbb" stroke="#bbb" className="w-4 h-4 absolute right-4"
             viewBox="0 0 24 24">
                 <circle cx="10" cy="7" r="6" data-original="#000000"></circle>
@@ -18,8 +49,8 @@ export default function Paycard(){
                 </div>
 
                 <div className="relative flex items-center">
-                    <input type="email" placeholder="Email"
-                        className="px-4 py-2.5 bg-white text-slate-900 rounded-md w-full text-sm border-b border-gray-200 pr-10 focus:border-gray-800 outline-none" />
+                    <input type="email" placeholder="Email" onChange={(e)=>setEmail(e.target.value)}
+                        className="px-4 py-2.5 bg-white text-slate-900 rounded-md w-full text-sm border-b border-gray-200 pr-10 focus:border-gray-800 outline-none" required/>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="#bbb" stroke="#bbb" className="w-4 h-4 absolute right-4"
                         viewBox="0 0 682.667 682.667">
                         <defs>
@@ -27,8 +58,8 @@ export default function Paycard(){
                                 <path d="M0 512h512V0H0Z" data-original="#000000"></path>
                             </clipPath>
                         </defs>
-                        <g clip-path="url(#a)" transform="matrix(1.33 0 0 -1.33 0 682.667)">
-                            <path fill="none" stroke-miterlimit="10" stroke-width="40"
+                        <g clipPath="url(#a)" transform="matrix(1.33 0 0 -1.33 0 682.667)">
+                            <path fill="none" strokeMiterlimit="10" strokeWidth="40"
                                 d="M452 444H60c-22.091 0-40-17.909-40-40v-39.446l212.127-157.782c14.17-10.54 33.576-10.54 47.746 0L492 364.554V404c0 22.091-17.909 40-40 40Z"
                                 data-original="#000000"></path>
                             <path
@@ -37,32 +68,23 @@ export default function Paycard(){
                         </g>
                     </svg>
                 </div>
-
-                <div className="relative flex items-center">
-                        <input type="number" placeholder="Phone No."
-                        className="px-4 py-2.5 bg-white text-slate-900 rounded-md w-full text-sm border-b border-gray-200 pr-10 focus:border-gray-800 outline-none" />
-                        <svg fill="#bbb" className="w-4 h-4 absolute right-4" viewBox="0 0 64 64">
-                            <path
-                                 d="m52.148 42.678-6.479-4.527a5 5 0 0 0-6.963 1.238l-1.504 2.156c-2.52-1.69-5.333-4.05-8.014-6.732-2.68-2.68-5.04-5.493-6.73-8.013l2.154-1.504a4.96 4.96 0 0 0 2.064-3.225 4.98 4.98 0 0 0-.826-3.739l-4.525-6.478C20.378 10.5 18.85 9.69 17.24 9.69a4.69 4.69 0 0 0-1.628.291 8.97 8.97 0 0 0-1.685.828l-.895.63a6.782 6.782 0 0 0-.63.563c-1.092 1.09-1.866 2.472-2.303 4.104-1.865 6.99 2.754 17.561 11.495 26.301 7.34 7.34 16.157 11.9 23.011 11.9 1.175 0 2.281-.136 3.29-.406 1.633-.436 3.014-1.21 4.105-2.302.199-.199.388-.407.591-.67l.63-.899a9.007 9.007 0 0 0 .798-1.64c.763-2.06-.007-4.41-1.871-5.713z"
-                                data-original="#000000"></path>
-                                  </svg>
-                              </div>
                           </div>
                       </div>
-                  </form>
+                 
 
                   <ul className="text-slate-500 font-medium mt-6 space-y-4">
-                      <li className="flex flex-wrap gap-4 text-sm">Subtotal <span className="ml-auto font-semibold text-slate-900">$200.00</span></li>
-                      <li className="flex flex-wrap gap-4 text-sm">Shipping <span className="ml-auto font-semibold text-slate-900">$2.00</span></li>
-                      <li className="flex flex-wrap gap-4 text-sm">Tax <span className="ml-auto font-semibold text-slate-900">$4.00</span></li>
+                      <li className="flex flex-wrap gap-4 text-sm">Subtotal<span className="ml-auto font-semibold text-slate-900">${subtotal}</span></li>
+                      <li className="flex flex-wrap gap-4 text-sm">Items<span className="ml-auto font-semibold text-slate-900">{allitem}</span></li>
+                      <li className="flex flex-wrap gap-4 text-sm">Tax <span className="ml-auto font-semibold text-slate-900">0%</span></li>
                       <hr className="border-gray-300" />
-                      <li className="flex flex-wrap gap-4 text-sm text-slate-900">Total <span className="ml-auto font-semibold">$206.00</span></li>
+                      <li className="flex flex-wrap gap-4 text-sm text-slate-900">Total <span className="ml-auto font-semibold">{subtotal}</span></li>
                   </ul>
 
                   <div className="mt-8 space-y-3">
-                      <button type="button" className="text-sm px-4 py-2.5 w-full font-medium tracking-wide bg-gray-800 hover:bg-gray-900 text-white rounded-md cursor-pointer">Checkout</button>
-                      <button type="button" className="text-sm px-4 py-2.5 w-full font-medium tracking-wide bg-transparent text-slate-900 border border-gray-300 rounded-md cursor-pointer">Continue Shopping  </button>
+                      <button type="submit"  className="text-sm px-4 py-2.5 w-full font-medium tracking-wide bg-gray-800 hover:bg-gray-900 text-white rounded-md cursor-pointer">Checkout</button>
+                      <button type="button" onClick={()=>navigate("/")}className="text-sm px-4 py-2.5 w-full font-medium tracking-wide bg-transparent text-slate-900 border border-gray-300 rounded-md cursor-pointer">Continue Shopping  </button>
                   </div>
+                   </form>
      </div>
     )
 }

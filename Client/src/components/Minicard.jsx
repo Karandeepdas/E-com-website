@@ -1,18 +1,19 @@
 import { useCart } from "../Cartprovider"
-
-export default function({price,name,imageUrl,quantity,id}){
+import {toast} from "react-hot-toast";
+export default function Minicard({price,name,imageUrl,quantity,id}){
     const {setCart}=useCart();
-
+    
     const deleting = async () => {
     try {
       const url = `http://localhost:3000/api/cart/${id}`;
       const response = await fetch(url, { method: "DELETE" });
       if (!response.ok) throw new Error("Failed to delete item");
-
       const res = await response.json();
       setCart(res.items); 
-    } catch (err) {
-      console.error(err);
+      
+    } catch {
+      toast.error("something went wrong")
+      
     }
   };
 
@@ -28,8 +29,8 @@ export default function({price,name,imageUrl,quantity,id}){
       if (!response.ok) throw new Error("Failed to update quantity");
       const res = await response.json();
       setCart(res.items);
-    } catch (err) {
-      console.error(err);
+    } catch{
+      toast.error("something went wrong")
     }
   };
 
