@@ -18,7 +18,6 @@ function App() {
       const response=await fetch('https://api.escuelajs.co/api/v1/products');
       if(response.ok){
         const res=await response.json();
-        // console.log(res);
         setItems(res);
       }
     }
@@ -26,7 +25,7 @@ function App() {
   },[])
 useEffect(()=>{
   setClolthes(items.filter((obj)=>obj.category?.name=="Clothes"));
-  setElectronic(items.filter((obj)=>obj.category?.name=="Electronics"));
+  setElectronic(items.filter((obj)=>(obj.category?.name=="Electronics")||(obj.category?.name=="Electr")));
   setMiscellaneous(items.filter((obj)=>obj.category?.name=="Miscellaneous"));
   setShoes(items.filter((obj)=>obj.category?.name=="Shoes"));
   setFurnisher(items.filter((obj)=>obj.category?.name=="Furniture"));

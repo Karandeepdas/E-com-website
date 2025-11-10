@@ -1,7 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logo.jpg";
+import { useState } from "react";
 
 export default function Navbar() {
+  const location=useLocation();
+  const swtc = location.pathname.slice(1).toUpperCase();
   return (
     <nav className="fixed top-0 left-0 w-full bg-white shadow-sm z-50">
       <div className="max-w-screen-xl px-4 mx-auto 2xl:px-0 py-4">
@@ -14,7 +17,7 @@ export default function Navbar() {
                   <li key={item}>
                     <Link
                       to={`/${item.toLowerCase()}`}
-                      className="text-sm font-medium text-black hover:text-gray-700"
+                      className={`text-sm font-medium ${swtc==item?"text-blue-500":"text-black"} hover:text-gray-700`}
                     >
                       {item}
                     </Link>
